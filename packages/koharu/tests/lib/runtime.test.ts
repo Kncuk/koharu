@@ -157,4 +157,15 @@ describe('Tauri runtime', () => {
     expect(reads).toBe(2)
     view.unmount()
   })
+
+  it('sends the interface scale to the desktop on load and when changed', async () => {
+    const setUiScale = vi.spyOn(commands, 'setUiScale').mockResolvedValue(null)
+    useKoharuStore.setState({ uiScale: 1.25 })
+    const view = render(createElement(Providers, null, createElement('div')))
+
+    await waitFor(() => expect(setUiScale).toHaveBeenCalledWith(1.25))
+    act(() => useKoharuStore.getState().setUiScale(0.8))
+    await waitFor(() => expect(setUiScale).toHaveBeenLastCalledWith(0.8))
+    view.unmount()
+  })
 })

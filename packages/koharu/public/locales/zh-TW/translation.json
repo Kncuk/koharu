@@ -426,6 +426,8 @@
       "description": "調整工作區外觀，而不改變圖稿的算繪方式。",
       "interface": "介面",
       "language": "語言",
+      "scale": "介面縮放",
+      "scaleDescription": "獨立於系統顯示縮放調整介面大小，不影響畫布縮放。",
       "theme": "主題",
       "themeDescription": "「系統」會跟隨作業系統設定。",
       "themes": {

@@ -426,6 +426,8 @@
       "description": "Adapte o espaço de trabalho ao ambiente sem alterar a renderização da arte.",
       "interface": "Interface",
       "language": "Idioma",
+      "scale": "Escala da interface",
+      "scaleDescription": "Ajusta o tamanho da interface de forma independente da escala do sistema. O zoom da tela permanece inalterado.",
       "theme": "Tema",
       "themeDescription": "Sistema segue a configuração do sistema operacional.",
       "themes": {

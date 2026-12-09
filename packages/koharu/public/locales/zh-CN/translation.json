@@ -426,6 +426,8 @@
       "description": "调整工作区外观，而不改变图稿的渲染方式。",
       "interface": "界面",
       "language": "语言",
+      "scale": "界面缩放",
+      "scaleDescription": "独立于系统显示缩放调整界面大小，不影响画布缩放。",
       "theme": "主题",
       "themeDescription": "“系统”会跟随操作系统设置。",
       "themes": {

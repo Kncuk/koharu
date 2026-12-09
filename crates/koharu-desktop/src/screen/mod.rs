@@ -69,6 +69,10 @@ use crate::{app::App, events};
 /// The window's label in `tauri.conf.json`, and its webview's.
 pub const MAIN: &str = "main";
 
+/// The smallest and largest interface scale, apart from the system's display
+/// scaling, as Photoshop's Preferences → Interface → UI Scaling sets it.
+const UI_SCALE: (f64, f64) = (0.8, 2.0);
+
 thread_local! {
     /// The main window, on the main thread, from `open` until it's
     /// destroyed.
@@ -181,6 +185,40 @@ impl Screen {
                 canvas.face(None);
             }
         });
+    }
+
+    /// Sets the interface's scale, from 80% to 200%, apart from the system's
+    /// display scaling, leaving the canvas's zoom alone.
+    pub fn set_ui_scale(&self, scale: f64) {
+        let Some(scale) = clamp_ui_scale(scale) else {
+            return;
+        };
+        let Some(handle) = self.0.get() else {
+            return;
+        };
+        let webviews = handle.clone();
+        if let Err(error) = handle.run_on_main_thread(move || {
+            let mut changed = false;
+            self::change(|main| {
+                if (main.ui_scale - scale).abs() <= f64::EPSILON {
+                    return;
+                }
+                main.viewport = rescale_viewport(main.viewport, main.ui_scale, scale);
+                main.ui_scale = scale;
+                if !main.viewport.is_zero_area() {
+                    main.lockstep.ask();
+                }
+                changed = true;
+            });
+            if changed
+                && let Some(webview) = webviews.get_webview(MAIN)
+                && let Err(error) = webview.set_zoom(scale)
+            {
+                tracing::warn!("failed to set interface scale: {error}");
+            }
+        }) {
+            tracing::warn!("failed to change the window: {error}");
+        }
     }
 
     /// Like `change`, for a change that answers canvas effects, which `app`
@@ -451,6 +489,8 @@ struct Main {
     canvas: Option<Canvas>,
     /// The canvas element's rectangle, in CSS pixels.
     viewport: Rect,
+    /// The interface's scale factor, apart from the system's display scale.
+    ui_scale: f64,
     /// Keeps the canvas in step with the interface's frames.
     lockstep: Lockstep,
     /// What the interface set, for a canvas made later.
@@ -537,13 +577,7 @@ impl Main {
 
     /// The canvas's place in the window, in whole physical pixels.
     fn physical_viewport(&self) -> Rect {
-        let (scale, viewport) = (self.scale(), self.viewport);
-        Rect::new(
-            (viewport.x0 * scale).round(),
-            (viewport.y0 * scale).round(),
-            (viewport.x1 * scale).round(),
-            (viewport.y1 * scale).round(),
-        )
+        physical_viewport(self.viewport, self.scale(), self.ui_scale)
     }
 
     fn set_canvas(&mut self, canvas: Option<Canvas>) {
@@ -965,6 +999,7 @@ pub fn open(
         captures: Vec::new(),
         canvas: None,
         viewport: Rect::ZERO,
+        ui_scale: 1.0,
         lockstep: Lockstep::default(),
         settings: Settings::default(),
         camera: None,
@@ -1040,9 +1075,11 @@ fn add_webview(window: &tauri::Window<CefRuntime>, url: WebviewUrl, shared: bool
         .on_page_load(|webview, payload| match payload.event() {
             PageLoadEvent::Started => focus_page(),
             // The canvas places itself by the page's CSS pixels at the window's
-            // scale, so a zoom Chromium kept in the profile would shrink it.
+            // scale and the interface's scale, so any zoom Chromium kept in the
+            // profile is replaced with the interface's own.
             PageLoadEvent::Finished => {
-                let _ = webview.set_zoom(1.0);
+                let scale = with(|main| main.ui_scale).unwrap_or(1.0);
+                let _ = webview.set_zoom(scale);
             }
         })
         // The runtime makes the render handler, which gives the window its
@@ -1212,5 +1249,66 @@ fn bounds(rect: Rect) -> Bounds {
         y: rect.y0,
         width: rect.width(),
         height: rect.height(),
+    }
+}
+
+fn clamp_ui_scale(scale: f64) -> Option<f64> {
+    scale
+        .is_finite()
+        .then(|| scale.clamp(UI_SCALE.0, UI_SCALE.1))
+}
+
+/// A canvas element's CSS-pixel rectangle in whole window pixels, at the
+/// window's display scale and the interface's own scale.
+fn physical_viewport(viewport: Rect, scale: f64, ui_scale: f64) -> Rect {
+    let total = scale * ui_scale;
+    Rect::new(
+        (viewport.x0 * total).round(),
+        (viewport.y0 * total).round(),
+        (viewport.x1 * total).round(),
+        (viewport.y1 * total).round(),
+    )
+}
+
+/// Keeps `viewport`'s physical rectangle intact across an interface scale
+/// change until the zoomed page reports its new layout.
+fn rescale_viewport(viewport: Rect, old_scale: f64, new_scale: f64) -> Rect {
+    let ratio = old_scale / new_scale;
+    Rect::new(
+        viewport.x0 * ratio,
+        viewport.y0 * ratio,
+        viewport.x1 * ratio,
+        viewport.y1 * ratio,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clamps_interface_scale_to_supported_range() {
+        assert_eq!(clamp_ui_scale(0.5), Some(0.8));
+        assert_eq!(clamp_ui_scale(1.25), Some(1.25));
+        assert_eq!(clamp_ui_scale(3.0), Some(2.0));
+        assert_eq!(clamp_ui_scale(f64::NAN), None);
+        assert_eq!(clamp_ui_scale(f64::INFINITY), None);
+    }
+
+    #[test]
+    fn physical_viewport_combines_display_and_interface_scales() {
+        let css = Rect::new(40.0, 32.0, 440.0, 332.0);
+        assert_eq!(
+            physical_viewport(css, 2.0, 1.5),
+            Rect::new(120.0, 96.0, 1320.0, 996.0)
+        );
+    }
+
+    #[test]
+    fn rescaling_viewport_keeps_physical_bounds_stable_until_layout() {
+        let css = Rect::new(60.0, 48.0, 660.0, 448.0);
+        let before = physical_viewport(css, 1.5, 1.0);
+        let rescaled = rescale_viewport(css, 1.0, 1.5);
+        assert_eq!(physical_viewport(rescaled, 1.5, 1.5), before);
     }
 }

@@ -40,7 +40,7 @@ import {
   useModels,
   usePreferences,
 } from '@/lib/queries'
-import { useKoharuStore, type CanvasColor } from '@/lib/store'
+import { UI_SCALES, useKoharuStore, type CanvasColor } from '@/lib/store'
 import { Button } from '@koharu/ui/components/button'
 import { ScrollArea } from '@koharu/ui/components/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@koharu/ui/components/tabs'
@@ -75,7 +75,7 @@ export function SettingsPage() {
       orientation='vertical'
       className='settings-page min-h-0 flex-1 gap-0 bg-[var(--surface-sidebar)] text-foreground'
     >
-      <nav className='flex w-64 shrink-0 flex-col px-3 py-4'>
+      <nav className='flex w-48 shrink-0 flex-col px-3 py-4 sm:w-64'>
         <Button
           type='button'
           variant='ghost'
@@ -103,11 +103,11 @@ export function SettingsPage() {
         </TabsList>
       </nav>
       <main className='relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-2xl bg-[var(--surface-canvas)] shadow-[var(--shadow-content)]'>
-        <header className='flex h-14 shrink-0 items-center border-b border-border/80 px-8'>
+        <header className='flex h-14 shrink-0 items-center border-b border-border/80 px-5 sm:px-8'>
           <h1 className='text-[13px] font-semibold tracking-[-0.02em]'>{t('settings.title')}</h1>
         </header>
         <ScrollArea className='min-h-0 flex-1'>
-          <div className='mx-auto w-full max-w-4xl px-10 py-10'>
+          <div className='mx-auto w-full max-w-4xl px-5 py-6 sm:px-10 sm:py-10'>
             <TabsContent value='appearance'>
               <AppearancePreferences />
             </TabsContent>
@@ -158,9 +158,18 @@ export function SettingsPage() {
   )
 }
 
+const uiScaleChoices = Object.fromEntries(
+  UI_SCALES.map((scale) => {
+    const percent = Math.round(scale * 100)
+    return [String(percent), `${percent}%`]
+  }),
+) as Record<string, string>
+
 function AppearancePreferences() {
   const { theme, setTheme } = useTheme()
   const { t, i18n } = useTranslation()
+  const uiScale = useKoharuStore((state) => state.uiScale)
+  const setUiScale = useKoharuStore((state) => state.setUiScale)
   const themes = [
     ['light', Sun],
     ['dark', Moon],
@@ -200,6 +209,17 @@ function AppearancePreferences() {
             choices={nativeNames}
             label={t('settings.appearance.language')}
             onChange={(language) => void i18n.changeLanguage(language)}
+          />
+        </PreferenceRow>
+        <PreferenceRow
+          title={t('settings.appearance.scale')}
+          description={t('settings.appearance.scaleDescription')}
+        >
+          <Choice
+            value={String(Math.round(uiScale * 100))}
+            choices={uiScaleChoices}
+            label={t('settings.appearance.scale')}
+            onChange={(value) => setUiScale(Number(value) / 100)}
           />
         </PreferenceRow>
       </PreferenceSection>

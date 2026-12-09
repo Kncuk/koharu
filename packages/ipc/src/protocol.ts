@@ -1562,6 +1562,9 @@ export const commands = {
   /** The canvas element's rectangle, or none while the interface lays out no canvas element. */
   setViewport: (viewport: Viewport | null) =>
     runner('set_viewport', (options) => invoke<null>('set_viewport', { viewport }, options)),
+  /** Sets the interface's scale, from 80% to 200%, apart from the system's display scaling, leaving the canvas's zoom alone. */
+  setUiScale: (scale: number) =>
+    runner('set_ui_scale', (options) => invoke<null>('set_ui_scale', { scale }, options)),
   setTool: (tool: Tool) =>
     runner('set_tool', (options) => invoke<null>('set_tool', { tool }, options)),
   setBrush: (brush: Brush) =>

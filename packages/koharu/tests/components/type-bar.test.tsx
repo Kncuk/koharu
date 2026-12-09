@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ContextBar } from '@/components/editor/ContextBar'
 import { TypeBar } from '@/components/editor/TypeBar'
 import { fontsKey, pageKey, preferencesKey, queryClient } from '@/lib/queries'
 import { setStyle } from '@/lib/scene'
@@ -163,6 +164,40 @@ describe('restyling a text', () => {
       op: 'set_rich_text',
       layer: 't',
       spans: [{ insert: 'sword', ruby: 'Excalibur', attributes: { weight: 700 } }],
+    })
+  })
+})
+
+describe('context bar positioning under interface scaling', () => {
+  it('places the bar in CSS pixels from the camera’s unscaled DIPs', async () => {
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1200)
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
+    useKoharuStore.setState({
+      camera: { zoom: 1, x: 150, y: 90, turn: 0, about_x: 400, about_y: 300 },
+      uiScale: 1.5,
+    })
+    const { container, rerender } = render(<div data-testid='canvas' />)
+    const canvas = container.firstElementChild as HTMLElement
+    vi.spyOn(canvas, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(canvas, 'clientHeight', 'get').mockReturnValue(600)
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 50, 800, 600))
+
+    rerender(
+      <div data-testid='canvas'>
+        <ContextBar bounds={{ x: 0, y: 0, width: 120, height: 60 }}>Bar</ContextBar>
+      </div>,
+    )
+    const bar = screen.getByRole('toolbar', { hidden: true })
+    vi.spyOn(bar, 'offsetWidth', 'get').mockReturnValue(100)
+    vi.spyOn(bar, 'offsetHeight', 'get').mockReturnValue(32)
+    vi.spyOn(bar, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 32))
+
+    window.dispatchEvent(new Event('resize'))
+    await waitFor(() => {
+      // Reference rect: left 100 + 150/1.5 = 200, top 50 + 90/1.5 = 110, size 80×40.
+      // Centred below with an 8 px gap: x = 200 + 40 - 50 = 190, y = 110 + 40 + 8 = 158.
+      expect(bar.style.visibility).toBe('visible')
+      expect(bar.style.transform).toBe('translate(190px, 158px)')
     })
   })
 })

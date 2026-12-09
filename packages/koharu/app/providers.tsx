@@ -9,13 +9,15 @@ import { Updater } from '@/components/app/Updater'
 import ClientOnly from '@/components/ClientOnly'
 import { hear } from '@/lib/events'
 import i18n from '@/lib/i18n'
-import { queryClient } from '@/lib/queries'
+import { queryClient, send } from '@/lib/queries'
 import { useKoharuStore } from '@/lib/store'
+import { commands } from '@koharu/ipc/protocol'
 import { Toaster } from '@koharu/ui/components/toast'
 import { TooltipProvider } from '@koharu/ui/components/tooltip'
 
 export function Providers({ children }: { children: ReactNode }) {
   const runtime = useRef({ active: false, bound: false })
+  const uiScale = useKoharuStore((state) => state.uiScale)
 
   useEffect(() => {
     const lifecycle = runtime.current
@@ -29,6 +31,10 @@ export function Providers({ children }: { children: ReactNode }) {
       lifecycle.active = false
     }
   }, [])
+
+  useEffect(() => {
+    send(commands.setUiScale, uiScale)
+  }, [uiScale])
 
   useEffect(() => {
     const setLanguage = (language: string) => {

@@ -426,6 +426,8 @@
       "description": "Adapta el espacio de trabajo a tu entorno sin cambiar cómo se renderiza la ilustración.",
       "interface": "Interfaz",
       "language": "Idioma",
+      "scale": "Escala de la interfaz",
+      "scaleDescription": "Ajusta el tamaño de la interfaz independientemente de la escala del sistema. El zoom del lienzo no cambia.",
       "theme": "Tema",
       "themeDescription": "Sistema sigue el ajuste del sistema operativo.",
       "themes": {

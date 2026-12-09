@@ -426,6 +426,8 @@
       "description": "アートワークの描画には影響せず、作業環境の見た目を調整します。",
       "interface": "インターフェース",
       "language": "言語",
+      "scale": "UIスケーリング",
+      "scaleDescription": "OSの表示スケールとは別にインターフェースの大きさを調整します。キャンバスのズームは変わりません。",
       "theme": "テーマ",
       "themeDescription": "「システム」はOSの設定に従います。",
       "themes": {

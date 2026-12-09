@@ -426,6 +426,8 @@
       "description": "Adaptez votre espace de travail à la pièce sans modifier le rendu des images.",
       "interface": "Interface",
       "language": "Langue",
+      "scale": "Mise à l’échelle de l’interface",
+      "scaleDescription": "Règle la taille de l’interface indépendamment de l’échelle du système. Le zoom de la toile reste inchangé.",
       "theme": "Thème",
       "themeDescription": "« Système » suit le réglage du système d’exploitation.",
       "themes": {

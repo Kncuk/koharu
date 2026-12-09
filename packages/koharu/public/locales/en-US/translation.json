@@ -426,6 +426,8 @@
       "description": "Match your workspace to the room without changing how artwork is rendered.",
       "interface": "Interface",
       "language": "Language",
+      "scale": "UI scaling",
+      "scaleDescription": "Sizes the interface apart from the system’s display scaling. The canvas’s zoom stays as it is.",
       "theme": "Theme",
       "themeDescription": "System follows the operating-system setting.",
       "themes": {

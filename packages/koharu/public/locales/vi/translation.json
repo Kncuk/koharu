@@ -426,6 +426,8 @@
       "description": "Chọn giao diện sáng hoặc tối cho dễ nhìn. Màu sắc của trang truyện vẫn giữ nguyên.",
       "interface": "Giao diện",
       "language": "Ngôn ngữ",
+      "scale": "Tỉ lệ giao diện",
+      "scaleDescription": "Điều chỉnh kích thước giao diện tách biệt với tỉ lệ hiển thị của hệ thống. Độ thu phóng khung vẽ giữ nguyên.",
       "theme": "Chế độ màu",
       "themeDescription": "“Theo hệ thống” dùng cùng chế độ sáng hoặc tối với máy.",
       "themes": {

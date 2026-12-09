@@ -34,6 +34,14 @@ pub fn set_viewport(app: State<'_, Arc<App>>, viewport: Option<Viewport>) {
     }));
 }
 
+/// Sets the interface's scale, from 80% to 200%, apart from the system's
+/// display scaling, leaving the canvas's zoom alone.
+#[tauri::command]
+#[specta::specta]
+pub fn set_ui_scale(app: State<'_, Arc<App>>, scale: f64) {
+    app.screen.set_ui_scale(scale);
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn set_tool(app: State<'_, Arc<App>>, tool: Tool) {

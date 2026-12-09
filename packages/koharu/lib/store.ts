@@ -32,6 +32,11 @@ export function maxBrushDiameter(size: Size): number {
 /** The color around the page, as Photoshop's canvas color: the theme's, a gray, or a custom one. */
 export type CanvasColor = 'default' | 'black' | 'darkGray' | 'mediumGray' | 'lightGray' | 'custom'
 
+/** Photoshop's Preferences → Interface → UI Scaling choices, from 80% to 200%. */
+export const UI_SCALES = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2] as const
+export const MIN_UI_SCALE = UI_SCALES[0]
+export const MAX_UI_SCALE = UI_SCALES[UI_SCALES.length - 1]
+
 export interface CanvasBrush {
   diameter: number
   color: string
@@ -111,6 +116,8 @@ interface KoharuStore {
   canvasColor: CanvasColor
   /** The custom color, kept while another is picked, as Photoshop keeps its last one. */
   customCanvasColor: string
+  /** The interface's scale factor, from 80% to 200%, apart from the system's display scaling. */
+  uiScale: number
   /** The keys the user gave commands and tools, as Settings → Keyboard sets them. */
   shortcuts: Keys
   /** Whether the History window shows over the canvas. */
@@ -132,6 +139,7 @@ interface KoharuStore {
   setGrid: (grid: Partial<Grid>) => void
   setCanvasColor: (color: CanvasColor) => void
   setCustomCanvasColor: (color: string) => void
+  setUiScale: (scale: number) => void
   setShortcuts: (shortcuts: Keys) => void
   setHistoryOpen: (open: boolean) => void
   setGalleryOpen: (open: boolean) => void
@@ -175,6 +183,7 @@ export const useKoharuStore = create<KoharuStore>()(
       grid: { shown: false, snap: true, every: 100, subdivisions: 4 },
       canvasColor: 'default',
       customCanvasColor: '#808080',
+      uiScale: 1,
       shortcuts: {},
       historyOpen: false,
       galleryOpen: false,
@@ -191,6 +200,12 @@ export const useKoharuStore = create<KoharuStore>()(
       setGrid: (grid) => set((state) => ({ grid: { ...state.grid, ...grid } })),
       setCanvasColor: (canvasColor) => set({ canvasColor }),
       setCustomCanvasColor: (customCanvasColor) => set({ customCanvasColor }),
+      setUiScale: (scale) =>
+        set({
+          uiScale: Number.isFinite(scale)
+            ? Math.min(MAX_UI_SCALE, Math.max(MIN_UI_SCALE, scale))
+            : 1,
+        }),
       setShortcuts: (shortcuts) => set({ shortcuts }),
       setHistoryOpen: (historyOpen) => set({ historyOpen }),
       setGalleryOpen: (galleryOpen) => set({ galleryOpen }),
@@ -216,8 +231,8 @@ export const useKoharuStore = create<KoharuStore>()(
     {
       name: 'koharu.workspace',
       // The choices a user makes once and expects again next time, as Photoshop keeps its tool,
-      // brush, tool options, rulers, grid, canvas color, and keys; what's selected, running, or
-      // open starts afresh.
+      // brush, tool options, rulers, grid, canvas color, UI scaling, and keys; what's selected,
+      // running, or open starts afresh.
       partialize: ({
         tool,
         brush,
@@ -227,6 +242,7 @@ export const useKoharuStore = create<KoharuStore>()(
         grid,
         canvasColor,
         customCanvasColor,
+        uiScale,
         shortcuts,
         processingScope,
         processingStages,
@@ -240,6 +256,7 @@ export const useKoharuStore = create<KoharuStore>()(
         grid,
         canvasColor,
         customCanvasColor,
+        uiScale,
         shortcuts,
         processingScope,
         processingStages,

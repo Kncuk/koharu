@@ -24,4 +24,17 @@ describe('editor state', () => {
   it('defaults paint brush color to pure white (#FFFFFF)', () => {
     expect(useKoharuStore.getState().brush.color).toBe('#FFFFFF')
   })
+
+  it('clamps interface scaling to the 80%–200% range', () => {
+    const { setUiScale } = useKoharuStore.getState()
+    expect(useKoharuStore.getState().uiScale).toBe(1)
+    setUiScale(0.5)
+    expect(useKoharuStore.getState().uiScale).toBe(0.8)
+    setUiScale(2.5)
+    expect(useKoharuStore.getState().uiScale).toBe(2)
+    setUiScale(1.25)
+    expect(useKoharuStore.getState().uiScale).toBe(1.25)
+    setUiScale(Number.NaN)
+    expect(useKoharuStore.getState().uiScale).toBe(1)
+  })
 })

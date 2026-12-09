@@ -426,6 +426,8 @@
       "description": "Çizimin işlenişini değiştirmeden çalışma alanını ortamınıza uyarlayın.",
       "interface": "Arayüz",
       "language": "Dil",
+      "scale": "Arayüz ölçeği",
+      "scaleDescription": "Arayüz boyutunu sistem ekran ölçeğinden bağımsız olarak ayarlar. Tuval yakınlaştırması değişmez.",
       "theme": "Tema",
       "themeDescription": "Sistem, işletim sistemi ayarını izler.",
       "themes": {

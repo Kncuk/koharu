@@ -28,6 +28,7 @@ export function ContextBar({
   ...props
 }: { bounds: Bounds } & ComponentProps<'div'>) {
   const camera = useKoharuStore((state) => state.camera)
+  const uiScale = useKoharuStore((state) => state.uiScale)
   const { refs, floatingStyles, isPositioned } = useFloating({
     placement: 'bottom',
     strategy: 'fixed',
@@ -65,10 +66,17 @@ export function ContextBar({
       contextElement: canvas,
       getBoundingClientRect: () => {
         const { left, top } = canvas.getBoundingClientRect()
-        return new DOMRect(left + x0, top + y0, x1 - x0, y1 - y0)
+        // The camera is in window DIPs apart from the interface's scale, while the DOM lays out in
+        // CSS pixels zoomed by `uiScale`.
+        return new DOMRect(
+          left + x0 / uiScale,
+          top + y0 / uiScale,
+          (x1 - x0) / uiScale,
+          (y1 - y0) / uiScale,
+        )
       },
     })
-  }, [bounds, camera, refs])
+  }, [bounds, camera, refs, uiScale])
 
   return (
     <div
