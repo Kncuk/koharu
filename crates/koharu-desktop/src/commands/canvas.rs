@@ -168,8 +168,8 @@ pub fn annotate_typing(app: State<'_, Arc<App>>, edit: RubyEdit) {
 }
 
 /// The window as it's composited, as PNG bytes: the canvas and CEF's paint
-/// together, which a screenshot of the page alone can't show. A feedback
-/// carries it, and checks from outside take it.
+/// together, which a screenshot of the page alone can't show; checks from
+/// outside take it.
 #[tauri::command]
 pub async fn capture(app: State<'_, Arc<App>>) -> Result<Response, String> {
     let image = app

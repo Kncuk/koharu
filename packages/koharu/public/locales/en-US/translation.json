@@ -81,24 +81,6 @@
     "replaceTitle": "Replace files with the same names?",
     "title": "Export {{format}}"
   },
-  "feedback": {
-    "cancel": "Cancel",
-    "email": "Email",
-    "emailPlaceholder": "your.email@example.org",
-    "emptyMessage": "Please describe what happened.",
-    "failed": "The feedback couldn’t be sent. Please try again.",
-    "forbidden": "This build can’t send feedback.",
-    "message": "Description",
-    "messagePlaceholder": "What happened? What did you expect?",
-    "name": "Name",
-    "namePlaceholder": "Your name",
-    "noClient": "Feedback isn’t available right now.",
-    "required": "(required)",
-    "sent": "Thank you for your feedback!",
-    "submit": "Send",
-    "timeout": "Sending timed out. Please try again.",
-    "title": "Send Feedback"
-  },
   "fill": {
     "deselect": "Deselect",
     "generate": "Generate",
@@ -317,7 +299,6 @@
     "edit": "Edit",
     "export": "Export Project",
     "exportSelected": "Export Selected Pages",
-    "feedback": "Send Feedback",
     "file": "File",
     "fit": "Fit Window",
     "github": "GitHub",

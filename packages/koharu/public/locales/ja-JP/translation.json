@@ -81,24 +81,6 @@
     "replaceTitle": "同じ名前のファイルを置き換えますか？",
     "title": "{{format}}で書き出す"
   },
-  "feedback": {
-    "cancel": "キャンセル",
-    "email": "メールアドレス",
-    "emailPlaceholder": "your.email@example.org",
-    "emptyMessage": "何が起きたかを入力してください。",
-    "failed": "フィードバックを送信できませんでした。もう一度お試しください。",
-    "forbidden": "このビルドからはフィードバックを送信できません。",
-    "message": "内容",
-    "messagePlaceholder": "何が起きましたか？どうなることを期待していましたか？",
-    "name": "名前",
-    "namePlaceholder": "お名前",
-    "noClient": "現在フィードバックは利用できません。",
-    "required": "（必須）",
-    "sent": "フィードバックをありがとうございます！",
-    "submit": "送信",
-    "timeout": "送信がタイムアウトしました。もう一度お試しください。",
-    "title": "フィードバックを送信"
-  },
   "fill": {
     "deselect": "選択を解除",
     "generate": "生成",
@@ -317,7 +299,6 @@
     "edit": "編集",
     "export": "プロジェクトを書き出す",
     "exportSelected": "選択したページを書き出す",
-    "feedback": "フィードバックを送信",
     "file": "ファイル",
     "fit": "ウィンドウに合わせる",
     "github": "GitHub",

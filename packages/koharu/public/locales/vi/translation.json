@@ -81,24 +81,6 @@
     "replaceTitle": "Thay thế các tệp trùng tên?",
     "title": "Xuất {{format}}"
   },
-  "feedback": {
-    "cancel": "Hủy",
-    "email": "Email",
-    "emailPlaceholder": "ban@example.org",
-    "emptyMessage": "Hãy mô tả sự cố.",
-    "failed": "Chưa gửi được phản hồi. Vui lòng thử lại.",
-    "forbidden": "Phiên bản này không hỗ trợ gửi phản hồi.",
-    "message": "Mô tả",
-    "messagePlaceholder": "Chuyện gì đã xảy ra? Bạn mong đợi kết quả nào?",
-    "name": "Tên",
-    "namePlaceholder": "Tên của bạn",
-    "noClient": "Hiện chưa thể gửi phản hồi.",
-    "required": "(bắt buộc)",
-    "sent": "Cảm ơn bạn đã gửi phản hồi!",
-    "submit": "Gửi",
-    "timeout": "Đã hết thời gian gửi. Vui lòng thử lại.",
-    "title": "Gửi phản hồi"
-  },
   "fill": {
     "deselect": "Bỏ chọn",
     "generate": "Tạo",
@@ -317,7 +299,6 @@
     "edit": "Chỉnh sửa",
     "export": "Xuất dự án",
     "exportSelected": "Xuất các trang đã chọn",
-    "feedback": "Gửi phản hồi",
     "file": "Tệp",
     "fit": "Vừa cửa sổ",
     "github": "GitHub",

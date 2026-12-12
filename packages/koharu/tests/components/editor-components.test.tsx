@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { TitleBar } from '@/components/app/TitleBar'
 import { WindowControls } from '@/components/app/WindowChrome'
-import { queryClient } from '@/lib/queries'
+import { pageKey, preferencesKey, projectKey, queryClient } from '@/lib/queries'
+import { commands, type Preferences } from '@koharu/ipc/protocol'
 
 const nativeWindow = vi.hoisted(() => ({
   close: vi.fn(async () => undefined),
@@ -79,18 +80,50 @@ describe('window chrome', () => {
     )
   })
 
-  it('opens community links through the Tauri opener plugin', async () => {
+  it('opens community links through the Tauri opener plugin and hides Send Feedback', async () => {
     nativeOpenUrl.mockClear()
     const user = userEvent.setup()
     render(<TitleBar />)
 
     await user.click(screen.getByRole('menuitem', { name: 'Help' }))
+    expect(screen.queryByRole('menuitem', { name: 'Send Feedback' })).not.toBeInTheDocument()
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Discord' }))
     expect(nativeOpenUrl).toHaveBeenLastCalledWith('https://discord.gg/mHvHkxGnUY')
 
     await user.click(screen.getByRole('menuitem', { name: 'Help' }))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'GitHub' }))
     expect(nativeOpenUrl).toHaveBeenLastCalledWith('https://github.com/koharu-rs/koharu')
+  })
+
+  it('exports scanned and translated text as JSON from the File menu', async () => {
+    queryClient.setQueryData(projectKey, {
+      name: 'Demo',
+      page: null,
+      pages: [
+        {
+          id: 'p1',
+          size: { width: 800, height: 1200 },
+          background: null,
+          texts: 1,
+          translated: 1,
+        },
+      ],
+      history: { current: 0, steps: [] },
+      meta: { styles: {} },
+      revisions: {},
+    })
+    queryClient.setQueryData(pageKey, null)
+    queryClient.setQueryData(preferencesKey, {} as Preferences)
+    const exportSpy = vi.spyOn(commands, 'export').mockResolvedValueOnce(null)
+
+    const user = userEvent.setup()
+    render(<TitleBar />)
+
+    await user.click(screen.getByRole('menuitem', { name: 'File' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Export Project' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'JSON…' }))
+
+    await waitFor(() => expect(exportSpy).toHaveBeenCalledWith(null, 'json', null))
   })
 
   it('shows the current version and author in About', async () => {

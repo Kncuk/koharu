@@ -81,24 +81,6 @@
     "replaceTitle": "Aynı adlı dosyalar değiştirilsin mi?",
     "title": "{{format}} Olarak Dışa Aktar"
   },
-  "feedback": {
-    "cancel": "İptal",
-    "email": "E-posta",
-    "emailPlaceholder": "your.email@example.org",
-    "emptyMessage": "Lütfen ne olduğunu açıklayın.",
-    "failed": "Geri bildirim gönderilemedi. Lütfen tekrar deneyin.",
-    "forbidden": "Bu sürüm geri bildirim gönderemez.",
-    "message": "Açıklama",
-    "messagePlaceholder": "Ne oldu? Ne olmasını bekliyordunuz?",
-    "name": "Ad",
-    "namePlaceholder": "Adınız",
-    "noClient": "Geri bildirim şu anda kullanılamıyor.",
-    "required": "(zorunlu)",
-    "sent": "Geri bildiriminiz için teşekkürler!",
-    "submit": "Gönder",
-    "timeout": "Gönderim zaman aşımına uğradı. Lütfen tekrar deneyin.",
-    "title": "Geri bildirim gönder"
-  },
   "fill": {
     "deselect": "Seçimi Kaldır",
     "generate": "Oluştur",
@@ -317,7 +299,6 @@
     "edit": "Düzenle",
     "export": "Projeyi Dışa Aktar",
     "exportSelected": "Seçili Sayfaları Dışa Aktar",
-    "feedback": "Geri bildirim gönder",
     "file": "Dosya",
     "fit": "Pencereye Sığdır",
     "github": "GitHub",

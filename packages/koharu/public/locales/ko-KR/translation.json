@@ -81,24 +81,6 @@
     "replaceTitle": "이름이 같은 파일을 바꿀까요?",
     "title": "{{format}} 내보내기"
   },
-  "feedback": {
-    "cancel": "취소",
-    "email": "이메일",
-    "emailPlaceholder": "your.email@example.org",
-    "emptyMessage": "무슨 일이 있었는지 설명해 주세요.",
-    "failed": "피드백을 보내지 못했습니다. 다시 시도해 주세요.",
-    "forbidden": "이 빌드에서는 피드백을 보낼 수 없습니다.",
-    "message": "설명",
-    "messagePlaceholder": "무슨 일이 있었나요? 어떻게 되기를 기대했나요?",
-    "name": "이름",
-    "namePlaceholder": "이름을 입력하세요",
-    "noClient": "지금은 피드백을 보낼 수 없습니다.",
-    "required": "(필수)",
-    "sent": "피드백을 보내 주셔서 감사합니다!",
-    "submit": "보내기",
-    "timeout": "전송 시간이 초과되었습니다. 다시 시도해 주세요.",
-    "title": "피드백 보내기"
-  },
   "fill": {
     "deselect": "선택 해제",
     "generate": "생성",
@@ -317,7 +299,6 @@
     "edit": "편집",
     "export": "프로젝트 내보내기",
     "exportSelected": "선택한 페이지 내보내기",
-    "feedback": "피드백 보내기",
     "file": "파일",
     "fit": "창에 맞춤",
     "github": "GitHub",

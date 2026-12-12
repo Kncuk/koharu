@@ -1,8 +1,8 @@
 //! Writes `packages/ipc/src/protocol.ts`: every type the commands and events
 //! carry, from specta's metadata, every command as a function over Tauri's
-//! `invoke` that runs through the runner the interface sets, and every event
-//! as a listener over its `listen`. tauri-specta has no release for Tauri 3 with
-//! this specta, and the interface needs only this much of it.
+//! `invoke`, and every event as a listener over its `listen`. tauri-specta has
+//! no release for Tauri 3 with this specta, and the interface needs only this
+//! much of it.
 
 use std::{borrow::Cow, fmt::Write as _, path::Path, sync::LazyLock};
 
@@ -27,24 +27,10 @@ fn main() -> Result<()> {
         )
         .framework_runtime(move |mut exporter| {
             let mut out = String::from(indoc! {r#"
-                import { Channel, invoke, type InvokeOptions } from '@tauri-apps/api/core'
+                import { Channel, invoke } from '@tauri-apps/api/core'
                 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 
                 export { Channel }
-
-                /** Runs the command `command` by calling `invoke` with the options it sends, such as
-                 * headers. */
-                export type Runner = <T>(
-                  command: string,
-                  invoke: (options?: InvokeOptions) => Promise<T>,
-                ) => Promise<T>
-
-                let runner: Runner = (_, invoke) => invoke()
-
-                /** Sets how every command runs, such as in a span whose trace it sends as headers. */
-                export function setRunner(next: Runner): void {
-                  runner = next
-                }
 
             "#});
             out.push_str(&exporter.render_types()?);
@@ -85,8 +71,7 @@ impl Format for IpcFormat {
 }
 
 /// `export const commands`: each command as a function of its arguments,
-/// run through the runner, resolving to its `Ok` value; an `Err` rejects the
-/// promise.
+/// resolving to its `Ok` value; an `Err` rejects the promise.
 fn commands(
     exporter: &FrameworkExporter,
     functions: &[Function],
@@ -114,7 +99,7 @@ fn commands(
         }
         let _ = writeln!(
             entries,
-            r#"{}: ({}) => runner("{name}", (options) => invoke<{result}>("{name}", {{ {} }}, options)),"#,
+            r#"{}: ({}) => invoke<{result}>("{name}", {{ {} }}),"#,
             function.name().to_lower_camel_case(),
             params.join(", "),
             keys.join(", "),

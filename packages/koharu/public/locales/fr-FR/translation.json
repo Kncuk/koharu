@@ -81,24 +81,6 @@
     "replaceTitle": "Remplacer les fichiers portant le même nom ?",
     "title": "Exporter en {{format}}"
   },
-  "feedback": {
-    "cancel": "Annuler",
-    "email": "E-mail",
-    "emailPlaceholder": "votre.adresse@example.org",
-    "emptyMessage": "Décrivez ce qui s’est passé.",
-    "failed": "Le commentaire n’a pas pu être envoyé. Veuillez réessayer.",
-    "forbidden": "Cette version ne peut pas envoyer de commentaires.",
-    "message": "Description",
-    "messagePlaceholder": "Que s’est-il passé ? À quoi vous attendiez-vous ?",
-    "name": "Nom",
-    "namePlaceholder": "Votre nom",
-    "noClient": "Les commentaires ne sont pas disponibles pour le moment.",
-    "required": "(obligatoire)",
-    "sent": "Merci pour votre commentaire !",
-    "submit": "Envoyer",
-    "timeout": "L’envoi a expiré. Veuillez réessayer.",
-    "title": "Envoyer un commentaire"
-  },
   "fill": {
     "deselect": "Désélectionner",
     "generate": "Générer",
@@ -317,7 +299,6 @@
     "edit": "Édition",
     "export": "Exporter le projet",
     "exportSelected": "Exporter les pages sélectionnées",
-    "feedback": "Envoyer un commentaire",
     "file": "Fichier",
     "fit": "Ajuster à la fenêtre",
     "github": "GitHub",

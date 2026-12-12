@@ -81,24 +81,6 @@
     "replaceTitle": "取代同名檔案？",
     "title": "匯出為 {{format}}"
   },
-  "feedback": {
-    "cancel": "取消",
-    "email": "電子郵件",
-    "emailPlaceholder": "your.email@example.org",
-    "emptyMessage": "請描述發生了什麼事。",
-    "failed": "無法傳送意見回饋，請再試一次。",
-    "forbidden": "此版本無法傳送意見回饋。",
-    "message": "描述",
-    "messagePlaceholder": "發生了什麼事？你原本預期會怎樣？",
-    "name": "姓名",
-    "namePlaceholder": "你的名字",
-    "noClient": "目前無法使用意見回饋。",
-    "required": "（必填）",
-    "sent": "感謝你的意見回饋！",
-    "submit": "傳送",
-    "timeout": "傳送逾時，請再試一次。",
-    "title": "傳送意見回饋"
-  },
   "fill": {
     "deselect": "取消選取",
     "generate": "生成",
@@ -317,7 +299,6 @@
     "edit": "編輯",
     "export": "匯出專案",
     "exportSelected": "匯出選取的頁面",
-    "feedback": "傳送意見回饋",
     "file": "檔案",
     "fit": "適應視窗",
     "github": "GitHub",

@@ -15,7 +15,6 @@ use std::{path::PathBuf, sync::Arc};
 use anyhow::{Context as _, Result};
 use koharu_pipeline::{Pipeline, PipelineConfig};
 use koharu_renderer::{Gpu, Renderer};
-use sentry::protocol::GpuContext;
 use tauri::{Manager as _, RunEvent};
 use tauri_plugin_log::{Target, TargetKind, log::LevelFilter};
 use tauri_plugin_window_state::StateFlags;
@@ -56,24 +55,9 @@ pub fn run(context: tauri::Context<CefRuntime>, files: Vec<PathBuf>) -> Result<(
         adapter.name,
         adapter.backend
     );
-    koharu_sentry::set_context(
-        "gpu",
-        GpuContext {
-            name: adapter.name,
-            id: Some(format!("{:#06x}", adapter.device)),
-            vendor_id: Some(format!("{:#06x}", adapter.vendor)),
-            api_type: Some(adapter.backend.to_string()),
-            driver_version: Some(adapter.driver_info).filter(|version| !version.is_empty()),
-            ..Default::default()
-        },
-    );
 
     let pipeline = Pipeline::new(koharu_config::get::<PipelineConfig>()?);
     let app = Arc::new(App::new(library, renderer, pipeline));
-    koharu_sentry::set_screenshot({
-        let screen = app.screen.clone();
-        move || screen.screenshot()
-    });
 
     let cef = Cef::default()
         .with_settings(|settings| {
@@ -145,8 +129,6 @@ pub fn run(context: tauri::Context<CefRuntime>, files: Vec<PathBuf>) -> Result<(
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(koharu_sentry::plugin())
-        .on_web_content_process_terminate(koharu_sentry::web_content_process_terminated)
         .manage(app)
         .invoke_handler(commands::handler())
         .setup(move |tauri| {

@@ -1,7 +1,8 @@
 //! Export: every page, or some of them, as PNG, JPEG, WebP, or PSD files in a
-//! folder, as a CBZ of images, or as a PDF. As images, the pages a long strip
-//! was cut into go out as that strip again. The menu picks where they go in a
-//! dialog, and the agent's `export` tool is told.
+//! folder, as a CBZ of images, as a PDF, or as JSON of scanned and translated
+//! text. As images, the pages a long strip was cut into go out as that strip
+//! again. The menu picks where they go in a dialog, and the agent's `export`
+//! tool is told.
 
 use std::{
     collections::HashSet,
@@ -23,13 +24,13 @@ use image::{
 use koharu_agent::{failed, schema};
 use koharu_psd::Labels;
 use koharu_renderer::Renderer;
-use koharu_scene::{Background, PageId, Project, Session};
+use koharu_scene::{Background, Content, PageId, Project, Session};
 use krilla::{Document, geom::Size, image::Image, page::PageSettings};
 use parking_lot::Mutex;
 use rayon::prelude::*;
 use rig_core::tool::{Tool, ToolContext, ToolExecutionError};
 use schemars::JsonSchema;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use specta::Type;
 use tauri::{State, Window};
@@ -39,7 +40,7 @@ use super::{Result, import::PDF_SCALE};
 use crate::app::App;
 
 /// What the pages go out as: a folder of images or of PSDs, a CBZ of
-/// images, or a PDF.
+/// images, a PDF, or a JSON file of scanned and translated text.
 #[derive(Clone, Debug, Deserialize, Type, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ExportFormat {
@@ -49,6 +50,8 @@ pub enum ExportFormat {
     Psd(Labels),
     Cbz(ImageFormat),
     Pdf,
+    /// Scanned and translated text for each page, in reading order.
+    Json,
 }
 
 impl ExportFormat {
@@ -59,6 +62,7 @@ impl ExportFormat {
             Self::Images(_) | Self::Psd(_) => None,
             Self::Cbz(_) => Some("cbz"),
             Self::Pdf => Some("pdf"),
+            Self::Json => Some("json"),
         }
     }
 }
@@ -207,7 +211,7 @@ pub async fn export(
     let kind = match &format {
         ExportFormat::Images(format) => Some(format.extension()),
         ExportFormat::Psd(_) => Some("psd"),
-        ExportFormat::Cbz(_) | ExportFormat::Pdf => None,
+        ExportFormat::Cbz(_) | ExportFormat::Pdf | ExportFormat::Json => None,
     };
     if let Some(kind) = kind
         && !agreed
@@ -242,7 +246,7 @@ pub async fn export(
 pub(crate) struct ExportArgs {
     /// Where the pages go on this machine, as an absolute path: the folder
     /// images or PSDs are written into, made if it isn't there, or the
-    /// `.cbz` or `.pdf` file itself.
+    /// `.cbz`, `.pdf`, or `.json` file itself.
     destination: PathBuf,
     /// The pages to export, which go out in the project's order whatever
     /// theirs; every page when left out.
@@ -263,8 +267,9 @@ impl Tool for Export {
     fn description(&self) -> String {
         "Write the project's pages, or some of them, to files on this machine as the editor's \
          export does: PNG, JPEG, WebP, or layered PSD files in a folder, each named after the \
-         file its page came from, or by its number in the project when none did, or one CBZ or \
-         PDF. Replaces the files already there. Answers the names of the files written."
+         file its page came from, or by its number in the project when none did, or one CBZ, \
+         PDF, or JSON of scanned and translated text. Replaces the files already there. Answers \
+         the names of the files written."
             .to_owned()
     }
 
@@ -289,7 +294,7 @@ impl Tool for Export {
             if !destination.is_absolute() {
                 return Err(failed("the destination isn't an absolute path"));
             }
-            // So a model's CBZ or PDF replaces no file of another kind.
+            // So a model's CBZ, PDF, or JSON replaces no file of another kind.
             if let Some(extension) = format.extension()
                 && !destination
                     .extension()
@@ -320,10 +325,10 @@ impl Tool for Export {
 static EXPORTING: Mutex<()> = Mutex::new(());
 
 /// Writes the project's pages to `destination`, a folder for images and PSDs,
-/// made if it isn't there, or the file itself for a CBZ or a PDF: `pages`
-/// alone, or every page when it's `None`, in the project's order. A page the
-/// project doesn't have fails it before anything is written, and so does
-/// another export still writing. Answers the names of the files written.
+/// made if it isn't there, or the file itself for a CBZ, a PDF, or JSON:
+/// `pages` alone, or every page when it's `None`, in the project's order. A
+/// page the project doesn't have fails it before anything is written, and so
+/// does another export still writing. Answers the names of the files written.
 fn write(
     session: &Mutex<Session>,
     renderer: &Renderer,
@@ -339,6 +344,15 @@ fn write(
     let _exporting = EXPORTING
         .try_lock()
         .context("another export is still writing")?;
+    if matches!(format, ExportFormat::Json) {
+        let selected = order
+            .iter()
+            .enumerate()
+            .filter(|(_, page)| pages.is_none_or(|pages| pages.contains(page)))
+            .map(|(index, &page)| (index + 1, page));
+        write_json(&project, selected, destination)?;
+        return Ok(file_name(destination).into_iter().collect());
+    }
     let digits = order.len().to_string().len().max(3);
     // A page keeps its number in the project whichever pages go with it, so
     // one exported again replaces its own file.
@@ -446,6 +460,7 @@ fn write(
             fs_err::write(destination, document.finish()?)?;
             written.extend(file_name(destination));
         }
+        ExportFormat::Json => unreachable!("JSON export returns before rendering"),
     }
     Ok(written)
 }
@@ -538,4 +553,229 @@ fn page_file(
         file = format!("{stem}-{copy}.{extension}");
     }
     file
+}
+
+#[derive(Serialize)]
+struct ExportedTexts {
+    pages: Vec<ExportedPage>,
+}
+
+#[derive(Serialize)]
+struct ExportedPage {
+    page: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+    texts: Vec<ExportedText>,
+}
+
+#[derive(Serialize)]
+struct ExportedText {
+    source: String,
+    translation: String,
+}
+
+fn write_json(
+    project: &Project,
+    pages: impl IntoIterator<Item = (usize, PageId)>,
+    destination: &Path,
+) -> anyhow::Result<()> {
+    let mut exported = Vec::new();
+    for (number, id) in pages {
+        let page = project.page(id)?;
+        let mut texts = Vec::new();
+        for layer in project.story(id)? {
+            match &project.layer(layer)?.content {
+                Content::Block(block) => texts.push(ExportedText {
+                    source: block.source.content.text(),
+                    translation: block
+                        .translation
+                        .as_ref()
+                        .map(|text| text.content.text())
+                        .unwrap_or_default(),
+                }),
+                Content::Text(text) => texts.push(ExportedText {
+                    source: String::new(),
+                    translation: text.content.text(),
+                }),
+                _ => {}
+            }
+        }
+        exported.push(ExportedPage {
+            page: number,
+            name: page.name.clone(),
+            texts,
+        });
+    }
+    fs_err::write(
+        destination,
+        serde_json::to_vec_pretty(&ExportedTexts { pages: exported })?,
+    )?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use koharu_scene::{Created, Edit, Meta, Op, Session};
+    use serde_json::{Value, json};
+
+    use super::*;
+
+    #[test]
+    fn json_export_writes_scanned_and_translated_texts_in_reading_order() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut session = Session::create(dir.path().join("project.khr"), Meta::default())
+            .expect("create session");
+        let ops = [
+            json!({
+                "op": "add_page",
+                "id": "$p1",
+                "index": 0,
+                "size": {"width": 800, "height": 1200},
+                "name": "ch01_001"
+            }),
+            json!({
+                "op": "add_layer",
+                "page": "$p1",
+                "index": 0,
+                "layer": {
+                    "kind": "block",
+                    "source": {"content": "こんにちは"},
+                    "translation": {"content": "Hello"}
+                }
+            }),
+            json!({
+                "op": "add_layer",
+                "page": "$p1",
+                "index": 1,
+                "layer": {
+                    "kind": "block",
+                    "source": {"content": "未翻訳"}
+                }
+            }),
+            json!({
+                "op": "add_layer",
+                "page": "$p1",
+                "index": 2,
+                "layer": {
+                    "kind": "block",
+                    "visible": false,
+                    "source": {"content": "隠れた文字"},
+                    "translation": {"content": "Hidden"}
+                }
+            }),
+            json!({
+                "op": "add_layer",
+                "page": "$p1",
+                "index": 3,
+                "layer": {
+                    "kind": "text",
+                    "content": "SFX note"
+                }
+            }),
+            json!({
+                "op": "add_page",
+                "id": "$p2",
+                "index": 1,
+                "size": {"width": 800, "height": 1200}
+            }),
+            json!({
+                "op": "add_layer",
+                "id": "$hidden_group",
+                "page": "$p2",
+                "index": 0,
+                "layer": {
+                    "kind": "group",
+                    "visible": false
+                }
+            }),
+            json!({
+                "op": "add_layer",
+                "page": "$p2",
+                "parent": "$hidden_group",
+                "index": 0,
+                "layer": {
+                    "kind": "block",
+                    "source": {"content": "非表示グループ"},
+                    "translation": {"content": "Inside hidden group"}
+                }
+            }),
+            json!({
+                "op": "add_layer",
+                "page": "$p2",
+                "index": 1,
+                "layer": {
+                    "kind": "block",
+                    "source": {"content": "さようなら"},
+                    "translation": {"content": "Goodbye"}
+                }
+            }),
+        ];
+        let change = session
+            .apply(Edit {
+                label: "setup".to_owned(),
+                ops: ops
+                    .into_iter()
+                    .map(|op| serde_json::from_value::<Op>(op).expect("valid op"))
+                    .collect(),
+            })
+            .expect("apply edit");
+        let page_ids: Vec<_> = change
+            .created
+            .iter()
+            .filter_map(|item| match item {
+                Created::Page { id, .. } => Some(*id),
+                _ => None,
+            })
+            .collect();
+        let [page1, page2] = page_ids[..] else {
+            panic!("expected two created pages: {:?}", change.created);
+        };
+
+        let project = session.project();
+        let all_path = dir.path().join("all.json");
+        write_json(&project, [(1, page1), (2, page2)], &all_path).expect("write all json");
+        let all: Value = serde_json::from_slice(&fs_err::read(&all_path).expect("read all json"))
+            .expect("valid json");
+        assert_eq!(
+            all,
+            json!({
+                "pages": [
+                    {
+                        "page": 1,
+                        "name": "ch01_001",
+                        "texts": [
+                            {"source": "こんにちは", "translation": "Hello"},
+                            {"source": "未翻訳", "translation": ""},
+                            {"source": "", "translation": "SFX note"}
+                        ]
+                    },
+                    {
+                        "page": 2,
+                        "texts": [
+                            {"source": "さようなら", "translation": "Goodbye"}
+                        ]
+                    }
+                ]
+            })
+        );
+
+        let subset_path = dir.path().join("page2.json");
+        write_json(&project, [(2, page2)], &subset_path).expect("write subset json");
+        let subset: Value =
+            serde_json::from_slice(&fs_err::read(&subset_path).expect("read subset json"))
+                .expect("valid json");
+        assert_eq!(
+            subset,
+            json!({
+                "pages": [
+                    {
+                        "page": 2,
+                        "texts": [
+                            {"source": "さようなら", "translation": "Goodbye"}
+                        ]
+                    }
+                ]
+            })
+        );
+    }
 }

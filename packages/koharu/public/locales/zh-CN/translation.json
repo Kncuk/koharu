@@ -81,24 +81,6 @@
     "replaceTitle": "替换同名文件？",
     "title": "导出为 {{format}}"
   },
-  "feedback": {
-    "cancel": "取消",
-    "email": "邮箱",
-    "emailPlaceholder": "your.email@example.org",
-    "emptyMessage": "请描述发生了什么。",
-    "failed": "反馈发送失败，请重试。",
-    "forbidden": "此版本无法发送反馈。",
-    "message": "描述",
-    "messagePlaceholder": "发生了什么？你原本期望怎样？",
-    "name": "姓名",
-    "namePlaceholder": "你的名字",
-    "noClient": "反馈功能暂不可用。",
-    "required": "（必填）",
-    "sent": "感谢你的反馈！",
-    "submit": "发送",
-    "timeout": "发送超时，请重试。",
-    "title": "发送反馈"
-  },
   "fill": {
     "deselect": "取消选择",
     "generate": "生成",
@@ -317,7 +299,6 @@
     "edit": "编辑",
     "export": "导出项目",
     "exportSelected": "导出所选页面",
-    "feedback": "发送反馈",
     "file": "文件",
     "fit": "适应窗口",
     "github": "GitHub",

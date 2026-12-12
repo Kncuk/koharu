@@ -81,24 +81,6 @@
     "replaceTitle": "Substituir os arquivos com o mesmo nome?",
     "title": "Exportar {{format}}"
   },
-  "feedback": {
-    "cancel": "Cancelar",
-    "email": "E-mail",
-    "emailPlaceholder": "seu.email@example.org",
-    "emptyMessage": "Descreva o que aconteceu.",
-    "failed": "Não foi possível enviar o feedback. Tente novamente.",
-    "forbidden": "Esta versão não pode enviar feedback.",
-    "message": "Descrição",
-    "messagePlaceholder": "O que aconteceu? O que você esperava?",
-    "name": "Nome",
-    "namePlaceholder": "Seu nome",
-    "noClient": "O feedback não está disponível agora.",
-    "required": "(obrigatório)",
-    "sent": "Obrigado pelo seu feedback!",
-    "submit": "Enviar",
-    "timeout": "O envio expirou. Tente novamente.",
-    "title": "Enviar feedback"
-  },
   "fill": {
     "deselect": "Desmarcar",
     "generate": "Gerar",
@@ -317,7 +299,6 @@
     "edit": "Editar",
     "export": "Exportar projeto",
     "exportSelected": "Exportar páginas selecionadas",
-    "feedback": "Enviar feedback",
     "file": "Arquivo",
     "fit": "Ajustar à janela",
     "github": "GitHub",
